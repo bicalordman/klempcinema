@@ -52,6 +52,7 @@ src/
   common/                        guards (JwtAuthGuard), decorators (@Public, @CurrentUser), time/tz helpers, math helpers
   auth/                          register, login, logout, me, JWT in httpOnly cookie or Bearer header
   settings/                      per-user settings (timezone, balance, notification targets, webhook token)
+  market/                        market events (manual economic calendar, news, TradingView alerts) endpoints
   journal/                       trades CRUD, daily journal entries, CSV import
   analysis/                      performance metrics (pure functions) + HTTP endpoints
   discipline/                    DisciplineEngine (pure) + persistence + endpoints
@@ -72,7 +73,7 @@ RAG index are combined.
 
 ## 4. Data model (PostgreSQL)
 
-Defined in `backend/migrations/0001_core.up.sql` … `0003_agents_integrations.up.sql`. Summary:
+Defined in `backend/migrations/0001_core.up.sql` … `0003_chat_rag_agents.up.sql` (`0002_engines` holds the discipline, psychology, pattern and report tables). Summary:
 
 | Table | Purpose |
 |-------|---------|
@@ -214,6 +215,15 @@ Routes (App Router): `/login`, `/register`, `/dashboard`, `/journal`, `/analysis
 `/patterns`, `/reports`, `/chat`, `/settings`. All data comes from the backend through `lib/api.ts`. Authentication is
 the httpOnly cookie set by the backend; `AuthGate` redirects to `/login` on 401. Czech UI text.
 
+Pages and the API they use: dashboard (analysis summary, discipline status, psychology profile, morning briefing), journal
+(trades, daily entries, CSV import), analysis (metrics, equity curve, breakdowns), discipline (status, evaluations,
+events), psychology (profile, snapshots), patterns (discovered patterns, refresh), reports (generate, list, view), chat
+(sessions, guarded mentor answers with sources), settings (timezone, daily limit, notification targets, TradingView token,
+market events, RAG reindex, system info). Charts are inline SVG; there is no charting dependency.
+
+Frontend verification: vitest component tests (`npm test`) and a Playwright end-to-end run (`npm run test:e2e`) that drives
+the real Next.js, NestJS, PostgreSQL and Qdrant stack in Chrome.
+
 ## 11. Security architecture
 
 * Global `JwtAuthGuard`; only routes decorated `@Public()` (register, login, health, TradingView webhook which has its
@@ -233,7 +243,7 @@ the httpOnly cookie set by the backend; `AuthGate` redirects to `/login` on 401.
 * Neural/semantic embeddings and LLM-generated mentor answers.
 * OCR of screenshots (`OCRPlugin`).
 * Remote economic calendar provider and broker-specific import formats.
-* Application container images (only `docker-compose.yml` for PostgreSQL + Qdrant).
+* Application container images (`docker-compose.yml` starts PostgreSQL and Qdrant only, and was not run because no Docker daemon was available).
 * Multi-factor authentication, password reset by e-mail, e-mail verification.
 * Live broker connectivity / order execution (non-goal).
 

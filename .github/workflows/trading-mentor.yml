@@ -1,0 +1,72 @@
+name: trading-mentor
+
+on:
+  push:
+    paths: ['trading-mentor/**', '.github/workflows/trading-mentor.yml']
+  pull_request:
+    paths: ['trading-mentor/**', '.github/workflows/trading-mentor.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tm
+          POSTGRES_PASSWORD: ci-only-throwaway-password
+          POSTGRES_DB: trading_mentor_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tm -d trading_mentor_test" --health-interval 5s --health-timeout 3s --health-retries 20
+      qdrant:
+        image: qdrant/qdrant:v1.20.2
+        ports: ['6333:6333']
+    env:
+      TEST_DATABASE_URL: postgres://tm:ci-only-throwaway-password@localhost:5432/trading_mentor_test
+      TEST_QDRANT_URL: http://localhost:6333
+      JWT_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            trading-mentor/backend/package-lock.json
+            trading-mentor/frontend/package-lock.json
+
+      - name: Backend install, build, test, audit
+        working-directory: trading-mentor/backend
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm run audit:security
+
+      - name: Frontend install, typecheck, build, test, audit
+        working-directory: trading-mentor/frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npx next build
+          npm test
+          npm run audit:security
+
+      - name: End-to-end (real stack, Chrome)
+        env:
+          DATABASE_URL: postgres://tm:ci-only-throwaway-password@localhost:5432/trading_mentor_test
+          QDRANT_URL: http://localhost:6333
+          QDRANT_COLLECTION: tm_e2e
+          PORT: '4000'
+          CORS_ORIGINS: http://localhost:3000
+          BACKEND_URL: http://localhost:4000
+        run: |
+          (cd trading-mentor/backend && npm run migrate && node dist/main.js > /tmp/backend.log 2>&1 &)
+          (cd trading-mentor/frontend && npx next start -p 3000 > /tmp/frontend.log 2>&1 &)
+          npx --yes wait-on http://localhost:4000/health http://localhost:3000/login --timeout 90000
+          cd trading-mentor/frontend && node e2e/run.mjs
+
+      - name: Service logs on failure
+        if: failure()
+        run: tail -n 100 /tmp/backend.log /tmp/frontend.log || true

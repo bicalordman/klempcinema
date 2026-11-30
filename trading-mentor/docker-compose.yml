@@ -1,0 +1,31 @@
+# Infrastructure only: PostgreSQL and Qdrant. The NestJS backend and Next.js frontend run on the host (see README.md).
+# NOT VERIFIED in this repository's runs (no Docker daemon was available); the tests ran against native PostgreSQL and Qdrant 1.20.2.
+# Credentials come from the environment; there are no defaults on purpose.
+#   export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-trading_mentor}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - tm-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tm} -d ${POSTGRES_DB:-trading_mentor}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - tm-qdrant:/qdrant/storage
+
+volumes:
+  tm-postgres:
+  tm-qdrant:
