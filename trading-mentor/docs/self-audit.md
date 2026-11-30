@@ -14,6 +14,7 @@ commands listed in each section on the final code; nothing here is estimated.
 | Frontend build | `npx next build` | passes; 9 app routes plus login/register |
 | Frontend tests | `npm test` | 7 files, **31 tests passed** |
 | End-to-end | `npm run test:e2e` (Playwright, Chrome, real Next.js + NestJS + PostgreSQL + Qdrant) | **19 of 19 steps passed**; video: `/opt/cursor/artifacts/trading-mentor-e2e-passing.webm` |
+| CI (GitHub Actions) | `.github/workflows/trading-mentor.yml` on the pull request | passes: backend and frontend build, tests and audits, plus the e2e run, on a clean runner (two earlier runs failed on a missing Playwright ffmpeg and a race in the e2e report-list check; both were fixed) |
 | Dependency audit | `npm run audit:security` in backend and frontend | 0 vulnerabilities (after pinning `undici` and `postcss` through npm `overrides`) |
 | Placeholder scan | search for TODO, FIXME, mock, lorem in `src`, migrations and docs | none in application code; `mock` appears only in frontend test files (see PARTIAL) |
 
@@ -84,7 +85,6 @@ Architecture docs, migrations, backend modules, all frontend pages, seven agents
 - **Frontend unit tests** use test doubles for `fetch` and the Next router. The e2e run covers the real integration, but only locally.
 - **Trade edit form** cannot clear an optional field once it has a value.
 - **Monthly report** is covered by unit, API and agent tests but not by the browser e2e run.
-- **CI workflow** (`.github/workflows/trading-mentor.yml`): the first GitHub run passed backend build, backend tests, frontend typecheck, build and tests, and failed only at the e2e step because Playwright's ffmpeg was not installed; a fix was pushed and its result is recorded in the pull request, not here.
 - **`docker-compose.yml`** was not run: no Docker daemon was available. Verification used native PostgreSQL 16 and Qdrant 1.20.2.
 
 ### MISSING (NOT IMPLEMENTED)
