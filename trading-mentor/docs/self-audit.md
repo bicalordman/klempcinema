@@ -11,7 +11,7 @@ commands listed in each section on the final code; nothing here is estimated.
 | Backend tests | `TEST_DATABASE_URL=... npm test` | 23 suites, **283 tests passed** (unit 147, integration 13, API 79, agents 29, RAG 15) |
 | Migrations | `npm run migrate` and `integration/migrations.spec.ts` | up, down and re-up verified against real PostgreSQL 16 |
 | Frontend typecheck | `cd frontend && npm run typecheck` | passes |
-| Frontend build | `npx next build` | passes; 11 app routes plus login/register |
+| Frontend build | `npx next build` | passes; 9 app routes plus login/register |
 | Frontend tests | `npm test` | 7 files, **31 tests passed** |
 | End-to-end | `npm run test:e2e` (Playwright, Chrome, real Next.js + NestJS + PostgreSQL + Qdrant) | **19 of 19 steps passed**; video: `/opt/cursor/artifacts/trading-mentor-e2e-passing.webm` |
 | Dependency audit | `npm run audit:security` in backend and frontend | 0 vulnerabilities (after pinning `undici` and `postcss` through npm `overrides`) |
