@@ -84,7 +84,7 @@ Architecture docs, migrations, backend modules, all frontend pages, seven agents
 - **Frontend unit tests** use test doubles for `fetch` and the Next router. The e2e run covers the real integration, but only locally.
 - **Trade edit form** cannot clear an optional field once it has a value.
 - **Monthly report** is covered by unit, API and agent tests but not by the browser e2e run.
-- **CI workflow** (`.github/workflows/trading-mentor.yml`) has not been run by GitHub when this audit was written. Its steps mirror the commands verified locally, but it is unverified until the pull request runs.
+- **CI workflow** (`.github/workflows/trading-mentor.yml`): the first GitHub run passed backend build, backend tests, frontend typecheck, build and tests, and failed only at the e2e step because Playwright's ffmpeg was not installed; a fix was pushed and its result is recorded in the pull request, not here.
 - **`docker-compose.yml`** was not run: no Docker daemon was available. Verification used native PostgreSQL 16 and Qdrant 1.20.2.
 
 ### MISSING (NOT IMPLEMENTED)

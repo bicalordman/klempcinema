@@ -64,6 +64,7 @@ jobs:
         run: |
           (cd trading-mentor/backend && npm run migrate && node dist/main.js > /tmp/backend.log 2>&1 &)
           (cd trading-mentor/frontend && npx next start -p 3000 > /tmp/frontend.log 2>&1 &)
+          (cd trading-mentor/frontend && npx playwright install ffmpeg)
           npx --yes wait-on http://localhost:4000/health http://localhost:3000/login --timeout 90000
           cd trading-mentor/frontend && node e2e/run.mjs
 
