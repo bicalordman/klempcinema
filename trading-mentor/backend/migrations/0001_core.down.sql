@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS journal_entries;
+DROP TABLE IF EXISTS trades;
+DROP TABLE IF EXISTS user_settings;
+DROP TABLE IF EXISTS users;
