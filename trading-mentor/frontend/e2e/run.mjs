@@ -244,8 +244,9 @@ async function main() {
       await page.getByLabel('Typ reportu').selectOption('weekly');
       await click(page.getByRole('button', { name: 'Vytvořit report' }));
       await page.getByText(/Týdenní report .* vytvořen\./).waitFor();
-      const items = await page.getByRole('list', { name: 'Seznam reportů' }).locator('li').count();
-      check(items >= 2, 'both reports listed');
+      const reportItems = page.getByRole('list', { name: 'Seznam reportů' }).locator('li');
+      await reportItems.nth(1).waitFor();
+      check((await reportItems.count()) >= 2, 'both reports listed');
     });
 
     await step('mentor chat answers from history and refuses trade advice', async () => {
